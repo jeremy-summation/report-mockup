@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Generation Dashboard</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Inline Lucide icons as SVG components
+        const ChevronDown = ({ className }) => (
+            <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+        );
+
+        const Calendar = ({ className }) => (
+            <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+        );
+
+        const Trophy = ({ className }) => (
+            <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                <path d="M4 22h16"></path>
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+            </svg>
+        );
+
+        const Database = ({ className }) => (
+            <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+            </svg>
+        );
+
+        const TradingDashboard = () => {
+          const [selectedTable, setSelectedTable] = useState('');
+          const [selectedDateRange, setSelectedDateRange] = useState('');
+          const [selectedLeague, setSelectedLeague] = useState('');
+          const [selectedComparison, setSelectedComparison] = useState('');
+          const [showTableDropdown, setShowTableDropdown] = useState(false);
+          const [showDateDropdown, setShowDateDropdown] = useState(false);
+          const [showLeagueDropdown, setShowLeagueDropdown] = useState(false);
+          const [showComparisonDropdown, setShowComparisonDropdown] = useState(false);
+          const [showDeepInsightsModal, setShowDeepInsightsModal] = useState(false);
+          const [selectedAnalysis, setSelectedAnalysis] = useState('');
+          const [showTable, setShowTable] = useState(false);
+          const [insightsInput, setInsightsInput] = useState('');
+          const [focusMetric, setFocusMetric] = useState('');
+          const [dimension, setDimension] = useState('');
+          const [analysisBlocks, setAnalysisBlocks] = useState([]);
+          const [deepInsightsHeadline, setDeepInsightsHeadline] = useState('');
+          const [showHighLevelModal, setShowHighLevelModal] = useState(false);
+          const [highLevelHeadline, setHighLevelHeadline] = useState('');
+
+          const dataTables = [
+            'Weekly Trading Cube',
+            'Daily Trading Summary',
+            'Monthly Performance',
+            'Quarterly Analysis'
+          ];
+
+          const dateRanges = [
+            'T90',
+            'MTD',
+            'YTD',
+            'QTD'
+          ];
+
+          const comparisonTypes = [
+            'YoY'
+          ];
+
+          const leagues = [
+            'MLB',
+            'NBA',
+            'NFL'
+          ];
+
+          // Sample trading data with real field structure - single aggregated row
+          const generateSampleData = () => {
+            return [{
+              id: 1,
+              ty_revenue: "2450000",
+              ly_revenue: "2180000",
+              revenue_delta: "270000",
+              revenue_growth_pct: "12.4",
+              ty_margin: "735000",
+              ly_margin: "654000",
+              margin_delta: "81000",
+              margin_growth_pct: "12.4",
+              ty_gmm_pct: "30.0",
+              ly_gmm_pct: "30.0"
+            }];
+          };
+
+          const sampleData = generateSampleData();
+
+          const generateDeepInsightsAnalysis = () => {
+            const selectedMetric = focusMetric === "N/A" ? "General Analysis" : (focusMetric || "General Analysis");
+            const selectedDimension = dimension === "N/A" ? "Overall Performance" : (dimension || "Overall Performance");
+
+            return {
+              id: Date.now(),
+              type: 'deep-insights',
+              title: deepInsightsHeadline || 'Deep Insights Analysis',
+              subtitle: `${selectedMetric} - ${selectedDimension}`,
+              content: {
+                metric: selectedMetric,
+                dimension: selectedDimension,
+                question: insightsInput,
+                tableData: [
+                  { category: "Premium Products", revenue: "$890K", margin: "35.2%", growth: "+18.5%" },
+                  { category: "Standard Products", revenue: "$1.2M", margin: "28.1%", growth: "+9.2%" },
+                  { category: "Promotional Items", revenue: "$360K", margin: "22.8%", growth: "+15.7%" }
+                ],
+                insights: [
+                  "Premium product segment driving disproportionate growth with 18.5% increase despite representing smaller volume",
+                  "Standard products maintain largest revenue base at $1.2M but show slower 9.2% growth indicating market saturation",
+                  "Promotional items demonstrate strong 15.7% growth with opportunity to improve 22.8% margin through strategic pricing"
+                ]
+              }
+            };
+          };
+
+          const handleGenerateDeepInsights = () => {
+            const analysis = generateDeepInsightsAnalysis();
+            setAnalysisBlocks([...analysisBlocks, analysis]);
+            setShowDeepInsightsModal(false);
+            setSelectedAnalysis('');
+            setInsightsInput('');
+            setFocusMetric('');
+            setDimension('');
+            setDeepInsightsHeadline('');
+          };
+
+          const handleGenerateHighLevel = () => {
+            const analysis = {
+              id: Date.now(),
+              type: 'high-level-overview',
+              title: highLevelHeadline || 'High-Level Overview',
+              subtitle: 'Executive Summary',
+              content: {
+                summary: [
+                  "Revenue performance shows strong growth with $2.45M in current year compared to $2.18M last year, representing a 12.4% increase of $270K.",
+                  "Margin performance maintained consistency with $735K this year versus $654K last year, achieving the same 12.4% growth rate as revenue.",
+                  "Gross merchandise margin remained stable at 30.0% both years, indicating effective cost management while scaling revenue growth."
+                ]
+              }
+            };
+            setAnalysisBlocks([...analysisBlocks, analysis]);
+            setShowHighLevelModal(false);
+            setSelectedAnalysis('');
+            setHighLevelHeadline('');
+          };
+
+          const handleTableSelect = (table) => {
+            setSelectedTable(table);
+            setShowTableDropdown(false);
+          };
+
+          const handleDateSelect = (range) => {
+            setSelectedDateRange(range);
+            setShowDateDropdown(false);
+          };
+
+          const handleLeagueSelect = (league) => {
+            setSelectedLeague(league);
+            setShowLeagueDropdown(false);
+          };
+
+          const handleComparisonSelect = (comparison) => {
+            setSelectedComparison(comparison);
+            setShowComparisonDropdown(false);
+          };
+
+          return (
+            <div className="min-h-screen bg-gray-50 p-6">
+              <div className="max-w-6xl mx-auto">
+                {/* Header */}
+                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+                  <h1 className="text-2xl font-bold text-gray-900 mb-2">Report Generation</h1>
+                </div>
+
+                {/* Filter Controls */}
+                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+                  <h2 className="text-lg font-semibold text-gray-900 mb-4">Data Filters</h2>
+
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+                    {/* Data Table Dropdown */}
+                    <div className="relative">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <Database className="inline w-4 h-4 mr-1" />
+                        Data Table
+                      </label>
+                      <button
+                        onClick={() => {
+                          setShowTableDropdown(!showTableDropdown);
+                          setShowDateDropdown(false);
+                          setShowLeagueDropdown(false);
+                          setShowComparisonDropdown(false);
+                        }}
+                        className="w-full bg-white border border-gray-300 rounded-md px-4 py-2 text-left hover:border-blue-500 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                      >
+                        <span className="flex items-center justify-between">
+                          <span className={selectedTable ? "text-gray-900" : "text-gray-500"}>
+                            {selectedTable || "Select a data table..."}
+                          </span>
+                          <ChevronDown className={`w-4 h-4 transition-transform ${showTableDropdown ? 'rotate-180' : ''}`} />
+                        </span>
+                      </button>
+
+                      {showTableDropdown && (
+                        <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
+                          {dataTables.map((table, index) => (
+                            <button
+                              key={index}
+                              onClick={() => handleTableSelect(table)}
+                              className="w-full text-left px-4 py-2 hover:bg-blue-50 hover:text-blue-700 transition-colors first:rounded-t-md last:rounded-b-md"
+                            >
+                              {table}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Date Range Dropdown */}
+                    <div className="relative">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <Calendar className="inline w-4 h-4 mr-1" />
+                        Date Range
+                      </label>
+                      <button
+                        onClick={() => {
+                          setShowDateDropdown(!showDateDropdown);
+                          setShowTableDropdown(false);
+                          setShowLeagueDropdown(false);
+                          setShowComparisonDropdown(false);
+                        }}
+                        className="w-full bg-white border border-gray-300 rounded-md px-4 py-2 text-left hover:border-blue-500 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                      >
+                        <span className="flex items-center justify-between">
+                          <span className={selectedDateRange ? "text-gray-900" : "text-gray-500"}>
+                            {selectedDateRange || "Select date range..."}
+                          </span>
+                          <ChevronDown className={`w-4 h-4 transition-transform ${showDateDropdown ? 'rotate-180' : ''}`} />
+                        </span>
+                      </button>
+
+                      {showDateDropdown && (
+                        <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
+                          {dateRanges.map((range, index) => (
+                            <button
+                              key={index}
+                              onClick={() => handleDateSelect(range)}
+                              className="w-full text-left px-4 py-2 hover:bg-blue-50 hover:text-blue-700 transition-colors first:rounded-t-md last:rounded-b-md"
+                            >
+                              {range}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* League Dropdown */}
+                    <div className="relative">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <Trophy className="inline w-4 h-4 mr-1" />
+                        League
+                      </label>
+                      <button
+                        onClick={() => {
+                          setShowLeagueDropdown(!showLeagueDropdown);
+                          setShowTableDropdown(false);
+                          setShowDateDropdown(false);
+                          setShowComparisonDropdown(false);
+                        }}
+                        className="w-full bg-white border border-gray-300 rounded-md px-4 py-2 text-left hover:border-blue-500 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                      >
+                        <span className="flex items-center justify-between">
+                          <span className={selectedLeague ? "text-gray-900" : "text-gray-500"}>
+                            {selectedLeague || "Select league..."}
+                          </span>
+                          <ChevronDown className={`w-4 h-4 transition-transform ${showLeagueDropdown ? 'rotate-180' : ''}`} />
+                        </span>
+                      </button>
+
+                      {showLeagueDropdown && (
+                        <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
+                          {leagues.map((league, index) => (
+                            <button
+                              key={index}
+                              onClick={() => handleLeagueSelect(league)}
+                              className="w-full text-left px-4 py-2 hover:bg-blue-50 hover:text-blue-700 transition-colors first:rounded-t-md last:rounded-b-md"
+                            >
+                              {league}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Comparison Type Dropdown */}
+                    <div className="relative">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <Trophy className="inline w-4 h-4 mr-1" />
+                        Comparison Type
+                      </label>
+                      <button
+                        onClick={() => {
+                          setShowComparisonDropdown(!showComparisonDropdown);
+                          setShowTableDropdown(false);
+                          setShowDateDropdown(false);
+                          setShowLeagueDropdown(false);
+                        }}
+                        className="w-full bg-white border border-gray-300 rounded-md px-4 py-2 text-left hover:border-blue-500 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                      >
+                        <span className="flex items-center justify-between">
+                          <span className={selectedComparison ? "text-gray-900" : "text-gray-500"}>
+                            {selectedComparison || "Select comparison type..."}
+                          </span>
+                          <ChevronDown className={`w-4 h-4 transition-transform ${showComparisonDropdown ? 'rotate-180' : ''}`} />
+                        </span>
+                      </button>
+
+                      {showComparisonDropdown && (
+                        <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
+                          {comparisonTypes.map((comparison, index) => (
+                            <button
+                              key={index}
+                              onClick={() => handleComparisonSelect(comparison)}
+                              className="w-full text-left px-4 py-2 hover:bg-blue-50 hover:text-blue-700 transition-colors first:rounded-t-md last:rounded-b-md"
+                            >
+                              {comparison}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                  </div>
+
+                  {/* Apply Filters Button */}
+                  <div className="mt-6">
+                    <button
+                      onClick={() => setShowTable(selectedTable && selectedDateRange && selectedLeague && selectedComparison)}
+                      className={`px-6 py-2 rounded-md font-medium transition-colors ${
+                        selectedTable && selectedDateRange && selectedLeague && selectedComparison
+                          ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                          : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                      }`}
+                      disabled={!selectedTable || !selectedDateRange || !selectedLeague || !selectedComparison}
+                    >
+                      Apply Filters & Load Data
+                    </button>
+                  </div>
+                </div>
+
+                {/* Selected Filters Display */}
+                {(selectedTable || selectedDateRange || selectedLeague || selectedComparison) && (
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                    <h3 className="font-medium text-blue-900 mb-2">Current Selection:</h3>
+                    <div className="space-y-1 text-sm">
+                      {selectedTable && <div><span className="font-medium">Table:</span> {selectedTable}</div>}
+                      {selectedDateRange && <div><span className="font-medium">Date Range:</span> {selectedDateRange}</div>}
+                      {selectedLeague && <div><span className="font-medium">League:</span> {selectedLeague}</div>}
+                      {selectedComparison && <div><span className="font-medium">Comparison:</span> {selectedComparison}</div>}
+                    </div>
+                  </div>
+                )}
+
+                {/* Data Table */}
+                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-semibold text-gray-900">
+                      {showTable ? `${selectedTable} - ${selectedDateRange} ${selectedComparison}` : 'Data Preview'}
+                    </h3>
+                    {showTable && (
+                      <div className="text-sm text-gray-500">
+                        Showing aggregated results for {selectedLeague} ({selectedComparison})
+                      </div>
+                    )}
+                  </div>
+
+                  {showTable ? (
+                    <div className="overflow-x-auto">
+                      <table className="min-w-full divide-y divide-gray-200">
+                        <thead className="bg-gray-50">
+                          <tr>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">TY Revenue</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">LY Revenue</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Revenue Δ</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Revenue Growth %</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">TY Margin</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">LY Margin</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Margin Δ</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Margin Growth %</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">TY GMM %</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">LY GMM %</th>
+                          </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                          {sampleData.map((row) => (
+                            <tr key={row.id} className="hover:bg-gray-50 transition-colors">
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${parseFloat(row.ty_revenue).toLocaleString()}</td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${parseFloat(row.ly_revenue).toLocaleString()}</td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                <span className={`font-medium ${
+                                  parseFloat(row.revenue_delta) >= 0 ? 'text-green-600' : 'text-red-600'
+                                }`}>
+                                  ${parseFloat(row.revenue_delta) >= 0 ? '+' : ''}{parseFloat(row.revenue_delta).toLocaleString()}
+                                </span>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                <span className={`font-medium ${
+                                  parseFloat(row.revenue_growth_pct) >= 0 ? 'text-green-600' : 'text-red-600'
+                                }`}>
+                                  {parseFloat(row.revenue_growth_pct) >= 0 ? '+' : ''}{row.revenue_growth_pct}%
+                                </span>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${parseFloat(row.ty_margin).toLocaleString()}</td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${parseFloat(row.ly_margin).toLocaleString()}</td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                <span className={`font-medium ${
+                                  parseFloat(row.margin_delta) >= 0 ? 'text-green-600' : 'text-red-600'
+                                }`}>
+                                  ${parseFloat(row.margin_delta) >= 0 ? '+' : ''}{parseFloat(row.margin_delta).toLocaleString()}
+                                </span>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                <span className={`font-medium ${
+                                  parseFloat(row.margin_growth_pct) >= 0 ? 'text-green-600' : 'text-red-600'
+                                }`}>
+                                  {parseFloat(row.margin_growth_pct) >= 0 ? '+' : ''}{row.margin_growth_pct}%
+                                </span>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{row.ty_gmm_pct}%</td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{row.ly_gmm_pct}%</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : selectedTable && selectedDateRange && selectedLeague && selectedComparison ? (
+                    <div className="text-center py-12 text-gray-500">
+                      <Database className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                      <p>Ready to load: <strong>{selectedTable}</strong></p>
+                      <p className="text-sm">Date Range: {selectedDateRange} | League: {selectedLeague} | Comparison: {selectedComparison}</p>
+                      <p className="text-sm mt-2 text-blue-600">Click "Apply Filters & Load Data" to view the table</p>
+                    </div>
+                  ) : (
+                    <div className="text-center py-12 text-gray-400">
+                      <p>Select all filters above to preview your data</p>
+                      <p className="text-xs mt-1">Required: Data Table, Date Range, League, and Comparison Type</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Analysis Options */}
+                {showTable && (
+                  <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mt-6">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Analysis Type</h3>
+                    <p className="text-gray-600 mb-4">Choose how you'd like to analyze this data</p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {/* Deep Insights */}
+                      <button
+                        onClick={() => {
+                          setSelectedAnalysis('deep-insights');
+                          setShowDeepInsightsModal(true);
+                        }}
+                        className={`p-4 rounded-lg border-2 text-left transition-all hover:shadow-md ${
+                          selectedAnalysis === 'deep-insights'
+                            ? 'border-blue-500 bg-blue-50'
+                            : 'border-gray-200 hover:border-gray-300'
+                        }`}
+                      >
+                        <div className="flex items-center mb-2">
+                          <div className="w-3 h-3 bg-purple-500 rounded-full mr-2"></div>
+                          <h4 className="font-semibold text-gray-900">Deep Insights</h4>
+                        </div>
+                        <p className="text-sm text-gray-600">
+                          Breadth First Search
+                        </p>
+                      </button>
+
+                      {/* High-Level Overview */}
+                      <button
+                        onClick={() => {
+                          setSelectedAnalysis('high-level-overview');
+                          setShowHighLevelModal(true);
+                        }}
+                        className={`p-4 rounded-lg border-2 text-left transition-all hover:shadow-md ${
+                          selectedAnalysis === 'high-level-overview'
+                            ? 'border-blue-500 bg-blue-50'
+                            : 'border-gray-200 hover:border-gray-300'
+                        }`}
+                      >
+                        <div className="flex items-center mb-2">
+                          <div className="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+                          <h4 className="font-semibold text-gray-900">High-Level Overview</h4>
+                        </div>
+                        <p className="text-sm text-gray-600">
+                          Exec level summary of above data
+                        </p>
+                      </button>
+
+                      {/* Root Cause Analysis */}
+                      <button
+                        onClick={() => setSelectedAnalysis('root-cause-analysis')}
+                        className={`p-4 rounded-lg border-2 text-left transition-all hover:shadow-md ${
+                          selectedAnalysis === 'root-cause-analysis'
+                            ? 'border-blue-500 bg-blue-50'
+                            : 'border-gray-200 hover:border-gray-300'
+                        }`}
+                      >
+                        <div className="flex items-center mb-2">
+                          <div className="w-3 h-3 bg-orange-500 rounded-full mr-2"></div>
+                          <h4 className="font-semibold text-gray-900">Root Cause Analysis</h4>
+                        </div>
+                        <p className="text-sm text-gray-600">
+                          Depth First Search
+                        </p>
+                      </button>
+                    </div>
+
+                    {/* Generate Analysis Button */}
+                    {selectedAnalysis && (
+                      <div className="mt-6">
+                        <button
+                          onClick={() => {
+                            if (selectedAnalysis === 'root-cause-analysis') {
+                              const analysis = {
+                                id: Date.now(),
+                                type: 'root-cause-analysis',
+                                title: 'Root Cause Analysis',
+                                subtitle: 'Performance Drivers & Market Factors',
+                                content: {
+                                  primaryDrivers: ["Strong seasonal demand", "Playoff merchandise surge", "New product launches"],
+                                  negativeFactors: ["Supply chain delays", "Increased competition"],
+                                  marketConditions: "Favorable market environment with strong consumer spending"
+                                }
+                              };
+                              setAnalysisBlocks([...analysisBlocks, analysis]);
+                              setSelectedAnalysis('');
+                            }
+                          }}
+                          className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition-colors"
+                        >
+                          Generate {selectedAnalysis.split('-').map(word =>
+                            word.charAt(0).toUpperCase() + word.slice(1)
+                          ).join(' ')}
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Selected Analysis Preview */}
+                    {selectedAnalysis && (
+                      <div className="mt-6 p-4 bg-gray-50 rounded-lg border">
+                        <h4 className="font-medium text-gray-900 mb-2">
+                          Selected: {selectedAnalysis.split('-').map(word =>
+                            word.charAt(0).toUpperCase() + word.slice(1)
+                          ).join(' ')}
+                        </h4>
+                        <p className="text-sm text-gray-600">
+                          {selectedAnalysis === 'deep-insights' &&
+                            "This analysis will provide advanced statistical insights, correlation matrices, volatility analysis, and risk-adjusted performance metrics across all trading positions."}
+                          {selectedAnalysis === 'high-level-overview' &&
+                            "This analysis will show total P&L, win rate, average trade size, top performing instruments, and key summary statistics for quick executive review."}
+                          {selectedAnalysis === 'root-cause-analysis' &&
+                            "This analysis will identify the primary factors contributing to gains and losses, including market conditions, timing patterns, and instrument-specific performance drivers."}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Deep Insights Modal */}
+                {showDeepInsightsModal && (
+                  <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+                      <div className="p-6">
+                        {/* Modal Header */}
+                        <div className="flex items-center justify-between mb-6">
+                          <div>
+                            <h3 className="text-xl font-semibold text-gray-900">Deep Insights Analysis</h3>
+                            <p className="text-gray-600 mt-1">Provide context for advanced analysis</p>
+                          </div>
+                          <button
+                            onClick={() => {
+                              setShowDeepInsightsModal(false);
+                              if (!insightsInput.trim()) {
+                                setSelectedAnalysis('');
+                              }
+                              setDeepInsightsHeadline('');
+                            }}
+                            className="text-gray-400 hover:text-gray-600 text-2xl font-bold"
+                          >
+                            ×
+                          </button>
+                        </div>
+
+                        {/* Input Form */}
+                        <div className="space-y-4">
+                          {/* Custom Headline */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                              Report Headline
+                            </label>
+                            <input
+                              type="text"
+                              value={deepInsightsHeadline}
+                              onChange={(e) => setDeepInsightsHeadline(e.target.value)}
+                              placeholder="Enter a custom headline for this analysis (optional)"
+                              className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                            />
+                            <div className="mt-1 text-sm text-gray-500">
+                              Leave blank to use default: "Deep Insights Analysis"
+                            </div>
+                          </div>
+
+                          {/* Focus Metrics and Dimensions */}
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Focus Metrics
+                              </label>
+                              <select
+                                value={focusMetric}
+                                onChange={(e) => setFocusMetric(e.target.value)}
+                                className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                              >
+                                <option value="">Select focus metric...</option>
+                                <option value="N/A">N/A - No specific metric focus</option>
+                                <option>Revenue</option>
+                                <option>Margin</option>
+                                <option>Markdowns</option>
+                                <option>Return Rate</option>
+                              </select>
+                            </div>
+
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Dimensions
+                              </label>
+                              <select
+                                value={dimension}
+                                onChange={(e) => setDimension(e.target.value)}
+                                className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                              >
+                                <option value="">Select dimension...</option>
+                                <option value="N/A">N/A - No specific dimension</option>
+                                <option>Player</option>
+                                <option>Team</option>
+                                <option>Brand</option>
+                                <option>Product Type</option>
+                              </select>
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                              Analysis Focus & Questions
+                            </label>
+                            <textarea
+                              value={insightsInput}
+                              onChange={(e) => setInsightsInput(e.target.value)}
+                              placeholder="Describe what specific insights you're looking for. For example:&#10;• Which players drive the highest revenue per product category?&#10;• How do team merchandise margins compare across different brands?&#10;• What markdown patterns emerge by product type during peak seasons?&#10;• Which brands have the highest return rates and why?"
+                              className="w-full h-32 p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 focus:border-purple-500 resize-none"
+                            />
+                            <div className="mt-2 text-sm text-gray-500">
+                              {insightsInput.length}/500 characters
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Modal Actions */}
+                        <div className="flex justify-end space-x-3 mt-8 pt-6 border-t border-gray-200">
+                          <button
+                            onClick={() => {
+                              setShowDeepInsightsModal(false);
+                              setSelectedAnalysis('');
+                              setInsightsInput('');
+                              setDeepInsightsHeadline('');
+                            }}
+                            className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md font-medium transition-colors"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            onClick={handleGenerateDeepInsights}
+                            disabled={!insightsInput.trim()}
+                            className={`px-6 py-2 rounded-md font-medium transition-colors ${
+                              insightsInput.trim()
+                                ? 'bg-purple-600 hover:bg-purple-700 text-white'
+                                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                            }`}
+                          >
+                            Generate Deep Insights
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* High-Level Overview Modal */}
+                {showHighLevelModal && (
+                  <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+                      <div className="p-6">
+                        {/* Modal Header */}
+                        <div className="flex items-center justify-between mb-6">
+                          <div>
+                            <h3 className="text-xl font-semibold text-gray-900">High-Level Overview</h3>
+                            <p className="text-gray-600 mt-1">Customize your executive summary</p>
+                          </div>
+                          <button
+                            onClick={() => {
+                              setShowHighLevelModal(false);
+                              setSelectedAnalysis('');
+                              setHighLevelHeadline('');
+                            }}
+                            className="text-gray-400 hover:text-gray-600 text-2xl font-bold"
+                          >
+                            ×
+                          </button>
+                        </div>
+
+                        {/* Input Form */}
+                        <div className="space-y-4">
+                          {/* Custom Headline */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                              Report Headline
+                            </label>
+                            <input
+                              type="text"
+                              value={highLevelHeadline}
+                              onChange={(e) => setHighLevelHeadline(e.target.value)}
+                              placeholder="Enter a custom headline for this overview (optional)"
+                              className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                            />
+                            <div className="mt-1 text-sm text-gray-500">
+                              Leave blank to use default: "High-Level Overview"
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Modal Actions */}
+                        <div className="flex justify-end space-x-3 mt-8 pt-6 border-t border-gray-200">
+                          <button
+                            onClick={() => {
+                              setShowHighLevelModal(false);
+                              setSelectedAnalysis('');
+                              setHighLevelHeadline('');
+                            }}
+                            className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md font-medium transition-colors"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            onClick={handleGenerateHighLevel}
+                            className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-md font-medium transition-colors"
+                          >
+                            Generate High-Level Overview
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Generated Analysis Blocks */}
+                {analysisBlocks.length > 0 && (
+                  <div className="mt-6 space-y-6">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-xl font-bold text-gray-900">Generated Analysis Report</h2>
+                      <button className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md font-medium transition-colors">
+                        Export Report
+                      </button>
+                    </div>
+
+                    {analysisBlocks.map((block) => (
+                      <div key={block.id} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                        <div className={`p-4 ${
+                          block.type === 'deep-insights' ? 'bg-purple-50 border-b border-purple-200' :
+                          block.type === 'high-level-overview' ? 'bg-green-50 border-b border-green-200' :
+                          'bg-orange-50 border-b border-orange-200'
+                        }`}>
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <h3 className="font-semibold text-gray-900">{block.title}</h3>
+                              <p className="text-sm text-gray-600">{block.subtitle}</p>
+                            </div>
+                            <button
+                              onClick={() => setAnalysisBlocks(analysisBlocks.filter(b => b.id !== block.id))}
+                              className="text-gray-400 hover:text-gray-600"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="p-6">
+                          {block.type === 'deep-insights' && (
+                            <div className="space-y-6">
+                              {/* Data Table */}
+                              <div>
+                                <h4 className="font-medium text-gray-900 mb-3">Analysis Data</h4>
+                                <div className="overflow-x-auto">
+                                  <table className="min-w-full divide-y divide-gray-200 border border-gray-200 rounded-lg">
+                                    <thead className="bg-gray-50">
+                                      <tr>
+                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Revenue</th>
+                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Margin</th>
+                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Growth</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody className="bg-white divide-y divide-gray-200">
+                                      {block.content.tableData.map((row, idx) => (
+                                        <tr key={idx} className="hover:bg-gray-50">
+                                          <td className="px-4 py-3 text-sm font-medium text-gray-900">{row.category}</td>
+                                          <td className="px-4 py-3 text-sm text-gray-900">{row.revenue}</td>
+                                          <td className="px-4 py-3 text-sm text-gray-900">{row.margin}</td>
+                                          <td className="px-4 py-3 text-sm">
+                                            <span className="text-green-600 font-medium">{row.growth}</span>
+                                          </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              </div>
+
+                              {/* Key Insights */}
+                              <div>
+                                <h4 className="font-medium text-gray-900 mb-3">Key Insights</h4>
+                                <ul className="space-y-2">
+                                  {block.content.insights.map((insight, idx) => (
+                                    <li key={idx} className="flex items-start">
+                                      <div className="w-2 h-2 bg-purple-500 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                                      <span className="text-gray-700">{insight}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            </div>
+                          )}
+
+                          {block.type === 'high-level-overview' && (
+                            <div className="space-y-3">
+                              {block.content.summary.map((sentence, idx) => (
+                                <p key={idx} className="text-gray-700 leading-relaxed">
+                                  {sentence}
+                                </p>
+                              ))}
+                            </div>
+                          )}
+
+                          {block.type === 'root-cause-analysis' && (
+                            <div className="space-y-4">
+                              <div>
+                                <h4 className="font-medium text-gray-900 mb-2">Primary Performance Drivers</h4>
+                                <div className="flex flex-wrap gap-2">
+                                  {block.content.primaryDrivers.map((driver, idx) => (
+                                    <span key={idx} className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">
+                                      {driver}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                              <div>
+                                <h4 className="font-medium text-gray-900 mb-2">Negative Factors</h4>
+                                <div className="flex flex-wrap gap-2">
+                                  {block.content.negativeFactors.map((factor, idx) => (
+                                    <span key={idx} className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm">
+                                      {factor}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                              <div>
+                                <h4 className="font-medium text-gray-900 mb-2">Market Conditions</h4>
+                                <p className="text-gray-700 bg-blue-50 p-3 rounded-lg">{block.content.marketConditions}</p>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+
+                    <div className="text-center py-4">
+                      <p className="text-gray-600 mb-4">Add more analysis to build a comprehensive report</p>
+                      <div className="text-sm text-gray-500">
+                        {analysisBlocks.length} analysis block{analysisBlocks.length !== 1 ? 's' : ''} generated
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            </div>
+          );
+        };
+
+        ReactDOM.render(<TradingDashboard />, document.getElementById('root'));
+    </script>
+</body>
+</html>
